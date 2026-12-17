@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BSL Tours - Activity Public Data Finder</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --primary: #0f3d32;
+      --primary-hover: #145243;
+      --accent: #b45309;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green-bg: #dcfce7;
+      --yellow-bg: #fef9c3;
+      --amber-bg: #fef3c7;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--accent);
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; opacity: 0.9; font-size: 14px; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="file"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
+    .checkbox-row input { width: auto; }
+    .areas-box {
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      background: #fafafa;
+      font-size: 13px;
+    }
+    .area-item { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 16px; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-download { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; font-size: 12px; padding: 5px 10px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .metric .label { font-size: 12px; color: var(--muted); }
+    .metric .val { font-size: 22px; font-weight: 700; margin-top: 2px; color: var(--primary); }
+    .progress-wrap {
+      background: #e5e7eb;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .status-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 12px; align-items: center; }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; position: sticky; top: 0; z-index: 1; font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .b-found { background: var(--green-bg); color: #166534; }
+    .b-partial-c { background: var(--yellow-bg); color: #854d0e; }
+    .b-partial-p { background: var(--amber-bg); color: #92400e; }
+    .b-call { background: var(--red-bg); color: #991b1b; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .secret-input { -webkit-text-security: disc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BSL Tours — Activity Public Data Finder</h1>
+    <p>Extract activities from your Excel sheet, fetch public contact details &amp; costs online, and export a Needs Call list.</p>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Upload &amp; Configure</h2>
+        <label for="excelFile">BSL Tours Excel (.xlsx)</label>
+        <input type="file" id="excelFile" accept=".xlsx" />
+        <div id="fileSummary" class="muted" style="margin-top:6px;">Upload your workbook to load areas.</div>
+
+        <div id="areaSection" style="display:none; margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="margin:0;">Filter by Area</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-secondary" id="selectAllAreas">All</button>
+              <button type="button" class="btn-secondary" id="clearAreas">None</button>
+            </div>
+          </div>
+          <div class="areas-box" id="areasBox" style="margin-top:6px;"></div>
+        </div>
+
+        <label for="limitRows">Max rows to process (0 = all selected)</label>
+        <input type="number" id="limitRows" min="0" value="15" />
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <h2>2. Optional API Keys</h2>
+        <p class="muted" id="envKeyStatus" style="margin:0 0 8px;">Checking .env key status...</p>
+
+        <label for="googleKey">Google Places API Key (override)</label>
+        <input type="text" class="secret-input" id="googleKey" name="opt_google_key" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" data-lpignore="true" placeholder="Optional" />
+
+        <label for="serperKey">Serper.dev API Key (override)</label>
+        <input type="text" class="secret-input" id="serperKey" name="opt_serper_key" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" data-lpignore="true" placeholder="Optional" />
+
+        <label for="geminiKey">Gemini API Key (override)</label>
+        <input type="text" class="secret-input" id="geminiKey" name="opt_gemini_key" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" data-lpignore="true" placeholder="Optional" />
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="scrapeSites" checked />
+          <span>Scrape matched websites for emails &amp; prices</span>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="useCache" checked />
+          <span>Use local cache (resume without re-fetching)</span>
+        </div>
+
+        <button class="btn btn-primary" id="startBtn" disabled>Start Public Data Lookup</button>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">Results Dashboard</h2>
+          <a class="btn btn-download" id="downloadBtn" href="#" style="display:none;">Download Enriched Excel (.xlsx)</a>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="label">Processed</div><div class="val" id="mProcessed">0</div></div>
+          <div class="metric"><div class="label">Found (Contact + Price)</div><div class="val" id="mComplete">0</div></div>
+          <div class="metric"><div class="label">Partial Info</div><div class="val" id="mPartial">0</div></div>
+          <div class="metric"><div class="label">Needs Call</div><div class="val" id="mCall">0</div></div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="status-line" id="statusLine">Waiting for Excel file...</div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="all">All Processed</button>
+          <button type="button" class="tab-btn" data-tab="call">Needs Call List</button>
+          <input type="search" id="searchFilter" name="table_filter_query" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" data-lpignore="true" placeholder="Filter table rows..." style="margin-left:auto; max-width:260px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Area</th>
+                <th>Activity</th>
+                <th>Status</th>
+                <th>Matched Venue / Operator</th>
+                <th>Email</th>
+                <th>Phone / WhatsApp</th>
+                <th>Public Cost</th>
+                <th>Address / Notes</th>
+                <th>Website</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr><td colspan="10" class="muted" style="text-align:center; padding:24px;">No results yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const excelFileInput = document.getElementById("excelFile");
+    const fileSummary = document.getElementById("fileSummary");
+    const areaSection = document.getElementById("areaSection");
+    const areasBox = document.getElementById("areasBox");
+    const startBtn = document.getElementById("startBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const progressBar = document.getElementById("progressBar");
+    const statusLine = document.getElementById("statusLine");
+    const resultsBody = document.getElementById("resultsBody");
+    const searchFilter = document.getElementById("searchFilter");
+
+    let currentTab = "all";
+    let latestResults = [];
+    let pollTimer = null;
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function statusBadge(status) {
+      if (status === "Found (Contact + Price)") return `<span class="badge b-found">${esc(status)}</span>`;
+      if (status === "Partial (Contact Only)") return `<span class="badge b-partial-c">${esc(status)}</span>`;
+      if (status === "Partial (Price Only)") return `<span class="badge b-partial-p">${esc(status)}</span>`;
+      return `<span class="badge b-call">${esc(status)}</span>`;
+    }
+
+    function renderTable() {
+      const q = searchFilter.value.trim().toLowerCase();
+      const filtered = latestResults.filter(r => {
+        if (currentTab === "call" && !r.needs_call) return false;
+        if (!q) return true;
+        return [r.area, r.activity, r.matched_name, r.email, r.phone, r.address, r.public_price]
+          .some(v => String(v || "").toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        resultsBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding:24px;">No matching rows.</td></tr>`;
+        return;
+      }
+
+      resultsBody.innerHTML = filtered.map(r => {
+        const cost = [r.currency, r.public_price].filter(Boolean).join(" ");
+        const siteLink = r.website ? `<a href="${esc(r.website)}" target="_blank" rel="noopener">Open</a>` : "";
+        return `<tr>
+          <td>${esc(r.row_number)}</td>
+          <td>${esc(r.area)}</td>
+          <td><strong>${esc(r.activity)}</strong></td>
+          <td>${statusBadge(r.status)}</td>
+          <td>${esc(r.matched_name)}</td>
+          <td>${esc(r.email)}</td>
+          <td>${esc(r.phone)}</td>
+          <td>${esc(cost)}</td>
+          <td>${esc(r.address || r.price_notes)}</td>
+          <td>${siteLink}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderTable();
+      });
+    });
+    searchFilter.addEventListener("input", renderTable);
+
+    document.getElementById("selectAllAreas").addEventListener("click", () => {
+      areasBox.querySelectorAll("input[type=checkbox]").forEach(cb => cb.checked = true);
+    });
+    document.getElementById("clearAreas").addEventListener("click", () => {
+      areasBox.querySelectorAll("input[type=checkbox]").forEach(cb => cb.checked = false);
+    });
+
+    excelFileInput.addEventListener("change", async () => {
+      const file = excelFileInput.files[0];
+      if (!file) return;
+      fileSummary.textContent = "Reading workbook...";
+      startBtn.disabled = true;
+
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/inspect", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        fileSummary.textContent = data.detail || "Could not parse Excel workbook.";
+        return;
+      }
+
+      fileSummary.textContent = `Loaded ${data.total_activities} activities across ${data.areas.length} areas.`;
+      areasBox.innerHTML = data.areas.map((a, idx) => `
+        <label class="area-item" style="font-weight:400; margin:0;">
+          <input type="checkbox" value="${esc(a.area)}" ${idx === 0 ? "checked" : ""} />
+          <span>${esc(a.area)} (${a.count})</span>
+        </label>
+      `).join("");
+      areaSection.style.display = "block";
+      startBtn.disabled = false;
+      statusLine.textContent = "Select areas and click 'Start Public Data Lookup'.";
+    });
+
+    startBtn.addEventListener("click", async () => {
+      const file = excelFileInput.files[0];
+      if (!file) return;
+      if (pollTimer) clearInterval(pollTimer);
+
+      const selectedAreas = Array.from(areasBox.querySelectorAll("input[type=checkbox]:checked")).map(cb => cb.value);
+      const form = new FormData();
+      form.append("file", file);
+      form.append("areas_json", JSON.stringify(selectedAreas));
+      form.append("limit_rows", document.getElementById("limitRows").value || "0");
+      form.append("google_places_api_key", document.getElementById("googleKey").value);
+      form.append("serper_api_key", document.getElementById("serperKey").value);
+      form.append("gemini_api_key", document.getElementById("geminiKey").value);
+      form.append("scrape_websites", document.getElementById("scrapeSites").checked ? "true" : "false");
+      form.append("use_cache", document.getElementById("useCache").checked ? "true" : "false");
+
+      startBtn.disabled = true;
+      searchFilter.value = "";
+      downloadBtn.style.display = "none";
+      progressBar.style.width = "0%";
+      statusLine.textContent = "Starting lookup job...";
+
+      const res = await fetch("/api/jobs", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        statusLine.textContent = data.detail || "Failed to start job.";
+        startBtn.disabled = false;
+        return;
+      }
+
+      const jobId = data.job_id;
+      pollTimer = setInterval(async () => {
+        const jRes = await fetch(`/api/jobs/${jobId}`);
+        const job = await jRes.json();
+        const total = Math.max(job.total, 1);
+        const pct = Math.round((job.completed / total) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        latestResults = job.results || [];
+        const complete = latestResults.filter(r => r.status === "Found (Contact + Price)").length;
+        const partial = latestResults.filter(r => r.status.startsWith("Partial")).length;
+        const needCall = latestResults.filter(r => r.needs_call).length;
+
+        document.getElementById("mProcessed").textContent = job.completed;
+        document.getElementById("mComplete").textContent = complete;
+        document.getElementById("mPartial").textContent = partial;
+        document.getElementById("mCall").textContent = needCall;
+
+        statusLine.textContent = job.done
+          ? `Finished ${job.completed}/${job.total} activities.`
+          : `Processing ${job.completed}/${job.total}: ${job.last_activity || "..."}`;
+
+        renderTable();
+
+        if (job.done) {
+          clearInterval(pollTimer);
+          startBtn.disabled = false;
+          downloadBtn.href = `/api/jobs/${jobId}/download`;
+          downloadBtn.style.display = "inline-flex";
+          if (job.error) {
+            statusLine.textContent = `Error: ${job.error}`;
+          }
+        }
+      }, 600);
+    });
+
+    (async () => {
+      searchFilter.value = "";
+      try {
+        const res = await fetch("/api/config-status");
+        if (res.ok) {
+          const st = await res.json();
+          const active = [];
+          if (st.google_places) active.push("Google Places");
+          if (st.serper) active.push("Serper.dev");
+          if (st.gemini) active.push("Gemini");
+          document.getElementById("envKeyStatus").textContent = active.length
+            ? `Active from .env: ${active.join(", ")}. Leave boxes below blank unless overriding.`
+            : "No .env API keys detected — using free DuckDuckGo + OpenStreetMap + Scraping.";
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
